@@ -1,0 +1,22 @@
+CREATE TABLE empresas (
+    id SERIAL PRIMARY KEY,
+    registro TEXT,
+    cnpj TEXT,
+    data_cadastro DATE DEFAULT CURRENT_DATE,
+    nome_empresa TEXT,
+    nome_fantasia TEXT,
+    endereco TEXT,
+    bairro TEXT,
+    cidade TEXT,
+    cep TEXT,
+    telefone_fixo TEXT,
+    celular TEXT,
+    email TEXT,
+    cod_ativ_1 TEXT,
+    cod_ativ_2 TEXT,
+    cod_ativ_3 TEXT,
+    serv_principal TEXT,
+    serv_secundario TEXT,
+    ativa_desde DATE,
+    observacoes TEXT
+);

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestão Sênior v5.0</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; padding: 20px; }
+        .container { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); max-width: 1100px; margin: auto; }
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+        input, textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; }
+        .full { grid-column: span 4; }
+        .btn-group { display: flex; gap: 10px; margin-top: 25px; }
+        button { flex: 1; padding: 15px; border: none; border-radius: 8px; color: white; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-save { background: #1a73e8; } .btn-excel { background: #28a745; } .btn-mail { background: #5f6368; }
+        button:hover { filter: brightness(0.9); transform: translateY(-1px); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🏢 Gestão de Empresas Sênior</h2>
+    <form id="formEmpresa">
+        <div class="grid">
+            <input type="text" id="registro" placeholder="1. Registro">
+            <input type="text" id="cnpj" placeholder="2. CNPJ">
+            <input type="date" id="data_cadastro">
+            
+            <input type="text" id="nome_empresa" placeholder="4. Nome da Empresa" class="full">
+            <input type="text" id="nome_fantasia" placeholder="5. Nome Fantasia" class="full">
+            
+            <input type="text" id="endereco" placeholder="6. Endereço">
+            <input type="text" id="bairro" placeholder="7. Bairro">
+            <input type="text" id="cidade" placeholder="8. Cidade">
+            <input type="text" id="cep" placeholder="9. CEP">
+            
+            <input type="text" id="telefone_fixo" placeholder="10. Tel. Fixo">
+            <input type="text" id="celular" placeholder="11. Celular">
+            <input type="email" id="email" placeholder="12. E-mail" class="full">
+            
+            <input type="text" id="cod_ativ_1" placeholder="13. Cód. Atividade 1">
+            <input type="text" id="cod_ativ_2" placeholder="14. Cód. Atividade 2">
+            <input type="text" id="cod_ativ_3" placeholder="15. Cód. Atividade 3">
+            <input type="text" id="serv_principal" placeholder="16. Serviço Principal">
+            
+            <input type="text" id="serv_secundario" placeholder="17. Serviço Secundário">
+            <input type="date" id="ativa_desde">
+            
+            <textarea id="observacoes" placeholder="19. Observações" class="full" rows="3"></textarea>
+        </div>
+
+        <div class="btn-group">
+            <button type="button" class="btn-save" onclick="salvar()">💾 SALVAR NO BANCO</button>
+            <button type="button" class="btn-excel" onclick="gerarExcel()">📊 GERAR EXCEL</button>
+            <button type="button" class="btn-mail" onclick="enviarEmail()">📧 ENVIAR POR E-MAIL</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    const API = 'http://localhost:3000';
+
+    function obterDados() {
+        const dados = {};
+        document.querySelectorAll('input, textarea').forEach(i => { if(i.id) dados[i.id] = i.value; });
+        return dados;
+    }
+
+    async function salvar() {
+        try {
+            const res = await fetch(`${API}/empresas`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(obterDados())
+            });
+            const r = await res.json();
+            if(res.ok) {
+                alert("✅ Sucesso! Banco atualizado.");
+                document.getElementById('formEmpresa').reset();
+            } else { alert("⚠️ " + r.detalhe); }
+        } catch(e) { alert("🌐 Erro de conexão!"); }
+    }
+
+    function gerarExcel() { window.open(`${API}/exportar-excel`, '_blank'); }
+
+    async function enviarEmail() {
+        const email = prompt("Enviar para qual e-mail?");
+        if(!email) return;
+
+        try {
+            const res = await fetch(`${API}/enviar-email`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ destinatario: email, dados: obterDados() })
+            });
+            if(res.ok) alert("📧 E-mail enviado com sucesso!");
+            else alert("❌ Erro no envio. Verifique o servidor.");
+        } catch(e) { alert("🌐 Falha na rede."); }
+    }
+</script>
+</body>
+</html>
